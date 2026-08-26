@@ -1,0 +1,4 @@
+import { NextRequest, NextResponse } from "next/server";
+import { sendPush } from "@/lib/push";
+const messages: Record<string, string> = { rain: "Hôm nay có khả năng mưa 🌧️ Nhớ mang áo mưa nha mình ☔", morning: "Hôm nay mình nhớ kiểm tra đủ đồ trước khi đi làm nha 🎒", work: "Đi làm cẩn thận nha mình ❤️", home: "Tan làm rồi, mình kiểm tra đồ trước khi về nhé 🏠", love: "Có người đang nhớ mình đó ❤️" };
+export async function POST(request: NextRequest) { try { let body: { type?: string; message?: string } = {}; try { body = await request.json(); } catch { /* no body is valid */ } await sendPush({ title: "Mình ơi ❤️", body: body.message || messages[body.type || ""] || "❤️ Đây là thông báo thử. Mình đã bật nhắc nhở thành công!", url: body.type === "morning" ? "/reminders" : "/" }); return NextResponse.json({ ok: true }); } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : "Không thể gửi thông báo" }, { status: 503 }); } }
