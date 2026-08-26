@@ -16,9 +16,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .btn:active { transform: scale(.98); }
 .btn-primary { color: white; background: #ad3047; box-shadow: 0 8px 20px rgba(173,48,71,.2); }
 .btn-secondary { color: #7f2636; background: #fff1f3; border: 1px solid #f0d1d6; }
-.field { width: 100%; min-height: 46px; color: var(--ink); background: #fffdfb; border: 1px solid #e6dcda; border-radius: 13px; padding: 10px 12px; }
+.field { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 46px; color: var(--ink); background: #fffdfb; border: 1px solid #e6dcda; border-radius: 13px; padding: 10px 12px; }
+input[type="time"].field { inline-size: 100%; min-inline-size: 0; }
 .section-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
 .fade-in { animation: fade .4s ease both; }
 @keyframes fade { from { opacity: 0; transform: translateY(7px) } to { opacity: 1; transform: translateY(0) } }
 @media (min-width: 800px) { .app-shell { width: min(100%, 960px); padding-left: 28px; padding-right: 28px; } }
+@supports selector(body:has(.chat-input:focus)) {
+  body:has(.chat-input:focus) nav[aria-label="Điều hướng chính"] { display: none; }
+  body:has(.chat-input:focus) .app-shell { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
