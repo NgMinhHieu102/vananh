@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Bell, Copy } from "lucide-react";
 import { Toast } from "./Toast";
+import { getSyncSecret } from "@/lib/storage";
 
 function decodeKey(value: string) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
@@ -22,7 +23,13 @@ export function PushControls() {
       const registration = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
       const current = await registration.pushManager.getSubscription();
       const sub = current || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(key) });
-      setSubscription(JSON.stringify(sub.toJSON())); setBad(false); setToast("Đã bật thông báo. Hãy sao chép mã đăng ký vào Vercel.");
+      const secret = getSyncSecret();
+      if (secret) {
+        const response = await fetch("/api/reminders/subscribe", { method: "POST", headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Không thể đăng ký điện thoại");
+      }
+      setSubscription(JSON.stringify(sub.toJSON())); setBad(false); setToast(secret ? "Đã bật và đăng ký điện thoại tự động ❤️" : "Đã bật thông báo. Hãy nhập Mã kết nối, lưu cài đặt rồi bấm lại nút này.");
     } catch (e) { setBad(true); setToast(e instanceof Error ? e.message : "Không thể bật thông báo"); }
     setTimeout(() => setToast(""), 5000);
   };

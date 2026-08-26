@@ -56,3 +56,22 @@ curl 'http://localhost:3000/api/weather?city=Ho%20Chi%20Minh%20City'
 Import repository vào Vercel, thêm toàn bộ environment variables, deploy. Không cần `vercel.json` để chạy nhưng file được giữ để khai báo framework và chính sách cache service worker. Không dùng local cron/process nền. Kết nối n8n theo [N8N_SETUP.md](./N8N_SETUP.md).
 
 Settings chỉnh trong app chỉ nằm trên chiếc iPhone đó; n8n không đọc được `localStorage`. Khi đổi giờ, cập nhật Schedule Trigger tương ứng trong n8n. Đây là giới hạn có chủ đích của mô hình không backend storage.
+
+## Lịch tự động không cần n8n
+
+Ứng dụng có thể đồng bộ giờ từ Settings lên Upstash Redis. Một dịch vụ cron gọi API mỗi phút, API kiểm tra giờ Việt Nam, chống gửi trùng và gửi Web Push ngay cả khi PWA đang đóng.
+
+Biến môi trường cần thêm trên Vercel:
+
+- `UPSTASH_REDIS_REST_URL` và `UPSTASH_REDIS_REST_TOKEN`: lấy từ một Redis database trên Upstash.
+- `REMINDER_SYNC_SECRET`: mã riêng để chủ thiết bị được phép đổi lịch.
+- `CRON_SECRET`: mã riêng để bảo vệ API cron.
+
+Sau khi redeploy:
+
+1. Trong Settings của ứng dụng, nhập `REMINDER_SYNC_SECRET`, chỉnh giờ rồi bấm **Lưu cài đặt**.
+2. Bấm **Bật thông báo** lại một lần để subscription được lưu tự động lên Redis.
+3. Tạo cron chạy mỗi phút, gọi `GET https://YOUR_DOMAIN/api/cron/reminders` với header `Authorization: Bearer YOUR_CRON_SECRET`.
+4. Đổi một lời nhắc sang 1–2 phút kế tiếp, lưu và đóng PWA để kiểm tra.
+
+Không cấu hình đồng thời lịch n8n cũ và cron mới, nếu không điện thoại có thể nhận hai thông báo cùng giờ.

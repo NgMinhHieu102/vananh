@@ -3,6 +3,7 @@ import type { CustomReminder, Settings } from "./types";
 
 const SETTINGS_KEY = "loveReminderSettings";
 const CUSTOM_KEY = "loveReminderCustomReminders";
+const SYNC_SECRET_KEY = "loveReminderSyncSecret";
 
 export function getSettings(): Settings {
   if (typeof window === "undefined") return defaultSettings;
@@ -24,4 +25,12 @@ export function getCustomReminders(): CustomReminder[] {
 
 export function saveCustomReminders(items: CustomReminder[]) {
   localStorage.setItem(CUSTOM_KEY, JSON.stringify(items));
+}
+
+export function getSyncSecret() {
+  return typeof window === "undefined" ? "" : localStorage.getItem(SYNC_SECRET_KEY) || "";
+}
+
+export function saveSyncSecret(secret: string) {
+  localStorage.setItem(SYNC_SECRET_KEY, secret);
 }

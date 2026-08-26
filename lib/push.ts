@@ -17,3 +17,8 @@ export async function sendPush(payload: PushPayload) {
   catch { throw new Error("PUSH_SUBSCRIPTION_JSON không hợp lệ"); }
   await webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 60 * 60 });
 }
+
+export async function sendPushToSubscription(subscription: webpush.PushSubscription, payload: PushPayload) {
+  configure();
+  await webpush.sendNotification(subscription, JSON.stringify(payload), { TTL: 60 * 60 });
+}
