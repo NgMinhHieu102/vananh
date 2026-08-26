@@ -17,7 +17,21 @@ button { -webkit-tap-highlight-color: transparent; }
 .btn-primary { color: white; background: #ad3047; box-shadow: 0 8px 20px rgba(173,48,71,.2); }
 .btn-secondary { color: #7f2636; background: #fff1f3; border: 1px solid #f0d1d6; }
 .field { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 46px; color: var(--ink); background: #fffdfb; border: 1px solid #e6dcda; border-radius: 13px; padding: 10px 12px; }
-input[type="time"].field { inline-size: 100%; min-inline-size: 0; }
+input[type="time"].field {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100% !important;
+  width: 100% !important;
+  min-inline-size: 0 !important;
+  min-width: 0 !important;
+  max-inline-size: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  text-align: center;
+}
+input[type="time"].field::-webkit-date-and-time-value { min-width: 0; text-align: center; }
+label:has(input[type="time"].field) { display: block; width: 100%; min-width: 0; overflow: hidden; }
 .section-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
 .fade-in { animation: fade .4s ease both; }
 @keyframes fade { from { opacity: 0; transform: translateY(7px) } to { opacity: 1; transform: translateY(0) } }
