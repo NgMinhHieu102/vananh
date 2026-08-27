@@ -27,22 +27,23 @@ export async function GET(request: NextRequest) {
     const subscription = JSON.parse(rawSubscription);
     const now = currentVietnamTime();
     const due = [
-      ...types.filter(type => schedule.settings[type].enabled && schedule.settings[type].time === now.time).map(type => ({ id: type, message: schedule.settings[type].message })),
-      ...schedule.customReminders.filter(item => item.active && item.time === now.time).map(item => ({ id: item.id, message: item.message }))
+      ...types.filter(type => schedule.settings[type].enabled && schedule.settings[type].time === now.time).map(type => ({ id: type, time: schedule.settings[type].time, message: schedule.settings[type].message })),
+      ...schedule.customReminders.filter(item => item.active && item.time === now.time).map(item => ({ id: item.id, time: item.time, message: item.message }))
     ];
     let sent = 0;
     for (const item of due) {
-      const lock = await redis<string | null>("SET", `love-reminder:sent:${now.date}:${item.id}`, "1", "NX", "EX", 172800);
+      const lockKey = `love-reminder:sent:${now.date}:${item.id}:${item.time}`;
+      const lock = await redis<string | null>("SET", lockKey, "1", "NX", "EX", 172800);
       if (lock !== "OK") continue;
       try {
-        await sendPushToSubscription(subscription, { title: "Mình ơi ❤️", body: item.message, url: "/reminders", tag: `reminder-${now.date}-${item.id}` });
+        await sendPushToSubscription(subscription, { title: "Mình ơi ❤️", body: item.message, url: "/reminders", tag: `reminder-${now.date}-${item.id}-${item.time}` });
       } catch (error) {
-        await redis("DEL", `love-reminder:sent:${now.date}:${item.id}`);
+        await redis("DEL", lockKey);
         throw error;
       }
       sent++;
     }
-    return NextResponse.json({ ok: true, sent, time: now.time });
+    return NextResponse.json({ ok: true, matched: due.length, sent, time: now.time });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Không thể chạy lịch" }, { status: 503 });
   }
