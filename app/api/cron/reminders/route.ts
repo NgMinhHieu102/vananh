@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       const lock = await redis<string | null>("SET", `love-reminder:sent:${now.date}:${item.id}`, "1", "NX", "EX", 172800);
       if (lock !== "OK") continue;
       try {
-        await sendPushToSubscription(subscription, { title: "Mình ơi ❤️", body: item.message, url: "/reminders" });
+        await sendPushToSubscription(subscription, { title: "Mình ơi ❤️", body: item.message, url: "/reminders", tag: `reminder-${now.date}-${item.id}` });
       } catch (error) {
         await redis("DEL", `love-reminder:sent:${now.date}:${item.id}`);
         throw error;

@@ -1,6 +1,6 @@
 import webpush from "web-push";
 
-export interface PushPayload { title: string; body: string; url?: string }
+export interface PushPayload { title: string; body: string; url?: string; tag?: string }
 
 function configure() {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
